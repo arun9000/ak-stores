@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>AK Stores</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky header, category chips, product shelf grid, slide-in cart */
+:root{--bg:#f3f7f4;--card:#fff;--fg:#10241c;--mute:#566b61;--line:#d8e4dc;--brand:#0b5d46;--on:#fff;--pop:#ffcf33;--pop-fg:#2b2100;--tint:#e6f1ea;--head:'Baloo 2',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1713;--card:#15231d;--fg:#e8f2ec;--mute:#9cb3a7;--line:#2a3d34;--brand:#5fd3a8;--on:#06231a;--tint:#1c3029;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1713;--card:#15231d;--fg:#e8f2ec;--mute:#9cb3a7;--line:#2a3d34;--brand:#5fd3a8;--on:#06231a;--tint:#1c3029;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body)}
+.wrap{max-width:1040px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
+.logo{font:800 26px var(--head);color:var(--brand);margin-right:auto}
+#q{order:3;flex:1 1 100%;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+@media(min-width:640px){#q{order:0;flex:1 1 200px;margin-right:12px}}
+button{font:700 14px var(--body);cursor:pointer;border-radius:10px;border:1px solid var(--brand);background:transparent;color:var(--brand);padding:8px 14px}
+button.solid{background:var(--brand);color:var(--on)}
+button:focus-visible,#q:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.hero{background:var(--pop);color:var(--pop-fg);border-radius:18px;padding:22px;margin-top:18px}
+.hero h1{font:800 clamp(26px,5vw,40px)/1.1 var(--head);margin:0 0 6px;text-wrap:balance}
+.hero p{margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:16px}
+.chips button{white-space:nowrap;border-color:var(--line);color:var(--fg);background:var(--card)}
+.chips button[aria-pressed="true"]{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-bottom:30px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pic{background:var(--tint);border-radius:10px;font-size:52px;text-align:center;padding:14px 0}
+.item b{font-weight:500}
+.item small{color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{padding:4px 10px}
+footer{color:var(--mute);font-size:13px;padding-bottom:90px}
+#shade{position:fixed;inset:0;background:#0008;z-index:20}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--card);z-index:21;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) 16px}
+.panel h2{font:800 22px var(--head);margin:0}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sum{display:flex;justify-content:space-between;padding-top:6px;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:24px 0}
+.panel input,.panel textarea{width:100%;margin-bottom:8px;padding:10px;font:inherit}
+.panel input,.panel textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px}
+.order{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.order p{margin:4px 0}
+.done{background:var(--tint);border-radius:12px;padding:16px;margin-top:12px}
+.pic{position:relative;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo">AK Stores</div>
+  <input id="q" type="search" placeholder="Search milk, rice, soap…" aria-label="Search products">
+  <button id="me">Log in</button>
+  <button class="solid" id="open">Cart · <span id="count">0</span></button>
+</div></header>
+<main class="wrap">
+  <section class="hero"><h1>Your daily groceries, a few taps away</h1><p>Free delivery on orders of ₹199 or more. Pay cash on delivery.</p></section>
+  <nav class="chips" id="chips" aria-label="Categories"></nav>
+  <div class="grid" id="grid"></div>
+</main>
+<footer class="wrap">AK Stores is a practice project. Products and prices are samples.</footer>
+<div id="shade" hidden></div>
+<aside id="cart" class="panel" hidden aria-label="Your cart">
+  <div class="sum"><h2>Your cart</h2><button id="close">Close</button></div>
+  <div id="lines"></div>
+  <div id="checkout">
+    <textarea id="addr" placeholder="Delivery address" aria-label="Delivery address" rows="3"></textarea>
+    <button class="solid" id="order" style="width:100%"></button>
+  </div>
+  <p id="msg" role="status"></p>
+</aside>
+<aside id="account" class="panel" hidden aria-label="Your account">
+  <div class="sum"><h2>Account</h2><button id="close2">Close</button></div>
+  <form id="authform">
+    <input id="user" placeholder="Username" aria-label="Username" autocomplete="username">
+    <input id="pass" type="password" placeholder="Password (8+ characters)" aria-label="Password" autocomplete="current-password">
+    <p><button type="submit" class="solid" id="login">Log in</button> <button type="button" id="signup">Sign up</button></p>
+  </form>
+  <div id="profile" hidden><p>Signed in as <b id="who"></b></p><button id="logout">Log out</button><div id="history"></div></div>
+  <p id="amsg" role="status"></p>
+</aside>
+<script>
+let P={},token=null,name="",done=null,busy=false;
+const $=id=>document.getElementById(id);
+let cart={},cat="All",placed=false;
+const totals=c=>{let sub=0,n=0;for(const k in c){sub+=P[k][4]*c[k];n+=c[k]}const fee=sub===0||sub>=199?0:25;return{sub,n,fee,total:sub+fee}};
+const ctl=i=>cart[i]?`<span class="qty"><button data-d="-1" data-i="${i}" aria-label="Remove one ${P[i][2]}">−</button><b>${cart[i]}</b><button data-d="1" data-i="${i}" aria-label="Add one ${P[i][2]}">+</button></span>`:`<button data-d="1" data-i="${i}">Add</button>`;
+function draw(){
+  const q=$("q").value.trim().toLowerCase();
+  $("chips").innerHTML=["All",...new Set(Object.values(P).map(p=>p[0]))].map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("");
+  $("grid").innerHTML=Object.entries(P).map(([i,p])=>(cat==="All"||p[0]===cat)&&p[2].toLowerCase().includes(q)?`<article class="item"><div class="pic" aria-hidden="true">${p[1]}<img src="/images/${p[2].toLowerCase().replaceAll(" ","-")}.jpg" alt="" onerror="this.remove()"></div><b>${p[2]}</b><small>${p[3]}</small><div class="row"><strong>₹${p[4]}</strong>${ctl(i)}</div></article>`:"").join("")||`<p class="empty">No products match. Try another word or category.</p>`;
+  const t=totals(cart);$("count").textContent=t.n;
+  $("lines").innerHTML=t.n?Object.keys(cart).filter(i=>P[i]).map(i=>`<div class="line"><span>${P[i][2]}<br><small>₹${P[i][4]} × ${cart[i]}</small></span>${ctl(i)}</div>`).join("")+`<p class="sum"><span>Items</span><span>₹${t.sub}</span></p><p class="sum"><span>Delivery</span><span>${t.fee?"₹"+t.fee:"Free"}</span></p><p class="sum"><b>Total</b><b>₹${t.total}</b></p>`:`<p class="empty">${placed?"":"Your cart is empty. Add items from the shelf."}</p>`;
+  $("checkout").hidden=!t.n;
+  $("order").textContent=token?"Place order (cash on delivery)":"Log in to order";
+  if(done&&!t.n)$("lines").innerHTML=`<div class="done"><h3>✅ Order placed successfully</h3><p>Order #${done.order_id}. Pay ₹${done.total} on delivery.</p><button id="view">View my orders</button></div>`;
+  try{localStorage.setItem("akcart-v2",JSON.stringify(cart))}catch(e){}
+}
+const show=id=>{$("cart").hidden=id!=="cart";$("account").hidden=id!=="account";$("shade").hidden=!id;$("msg").textContent=$("amsg").textContent=""};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,#shade");if(!b)return;
+  if(b.dataset.i!==undefined){const i=b.dataset.i;cart[i]=(cart[i]||0)+Number(b.dataset.d);if(cart[i]<1)delete cart[i];done=null}
+  else if(b.dataset.c){cat=b.dataset.c}
+  else if(b.id==="open"){show("cart")}
+  else if(b.id==="me"){show("account");if(token)history().catch(fail)}
+  else if(b.id==="view"){done=null;show("account");history().catch(fail)}
+  else if(b.id==="close"||b.id==="close2"||b.id==="shade"){done=null;show(null)}
+  else if(b.id==="order"){token?order():show("account")}
+  else if(b.id==="signup"){auth("signup")}
+  else if(b.id==="logout"){logout()}
+  draw();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")show(null)});
+$("q").addEventListener("input",draw);
+async function api(path,body){
+  const headers={"Content-Type":"application/json"};
+  if(token)headers.Authorization="Bearer "+token;
+  const r=await fetch("/api/"+path,{method:body?"POST":"GET",headers,body:body&&JSON.stringify(body)});
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error);
+  return data;
+}
+const say=t=>{$("msg").textContent=t};
+const fail=e=>{$("amsg").textContent=e.message};
+const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
+function signedIn(){
+  $("authform").hidden=!!token;$("profile").hidden=!token;
+  $("who").textContent=name;$("me").textContent=token?"My orders":"Log in";
+  if(!token)$("history").textContent="";
+  draw();
+}
+async function history(){
+  const list=await api("orders"),box=$("history");
+  box.textContent="";el("h3","Your orders",box);
+  if(!list.length)el("p","No orders yet.",box);
+  for(const o of list){
+    const card=el("div","",box);card.className="order";
+    el("b",`Order #${o.id} · ₹${o.total}`,card);
+    el("p",new Date(o.created.replace(" ","T")+"Z").toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}),card);
+    for(const i of o.items)el("p",`${i.name} (${i.size}) × ${i.qty} = ₹${i.price*i.qty}`,card);
+    el("p",`Delivery fee: ${o.delivery?"₹"+o.delivery:"Free"}`,card);
+    el("p",`Deliver to: ${o.address}`,card);
+  }
+}
+async function auth(kind){
+  try{
+    const username=$("user").value.trim();
+    token=(await api(kind,{username,password:$("pass").value})).token;
+    name=username.toLowerCase();$("pass").value="";$("amsg").textContent="";signedIn();await history();
+  }catch(e){fail(e)}
+}
+async function logout(){
+  try{await api("logout",{})}catch(e){}
+  token=null;name="";done=null;$("addr").value="";$("user").value="";$("amsg").textContent="You are logged out.";signedIn();
+}
+async function order(){
+  if(busy)return;busy=true;
+  try{
+    done=await api("orders",{address:$("addr").value,items:cart});
+    cart={};say("");draw();
+  }catch(e){say(e.message)}
+  busy=false;
+}
+$("authform").addEventListener("submit",e=>{e.preventDefault();auth("login")});
+api("products").then(list=>{
+  for(const p of list)P[p.id]=[p.category,p.icon,p.name,p.size,p.price];
+  try{const s=JSON.parse(localStorage.getItem("akcart-v2"))||{};for(const k in s)if(P[k]&&s[k]>0)cart[k]=s[k]}catch(e){}
+  draw();
+}).catch(()=>{$("grid").textContent="Could not load products. Start the server with: python app.py"});
+</script>
+</body>
+</html>
