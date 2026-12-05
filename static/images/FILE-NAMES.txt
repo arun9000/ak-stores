@@ -1,0 +1,22 @@
+Save product photos (JPG) in this folder with these exact names:
+
+tomato.jpg
+onion.jpg
+potato.jpg
+banana.jpg
+apple.jpg
+toned-milk.jpg
+eggs.jpg
+paneer.jpg
+butter.jpg
+sona-masoori-rice.jpg
+wheat-atta.jpg
+toor-dal.jpg
+sunflower-oil.jpg
+biscuits.jpg
+potato-chips.jpg
+mango-juice.jpg
+coffee-powder.jpg
+bath-soap.jpg
+shampoo.jpg
+dish-scrubber.jpg
